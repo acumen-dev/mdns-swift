@@ -355,7 +355,10 @@ public actor LinuxServiceDiscovery: ServiceDiscovery {
     private func sendAnnouncement(for service: ServiceRecord, ttl: UInt32) async throws {
 
         let hostname = ProcessInfo.processInfo.hostName
-        let instanceName = "\(service.name).\(service.serviceType.rawValue)"
+        // Both names end in the local domain: a PTR pointing at
+        // `<name>._type._tcp` (no `.local`) puts the instance in the root
+        // domain, and a browser of `local.` never sees it.
+        let instanceName = "\(service.name).\(service.serviceType.rawValue).local"
         let serviceTypeDomain = "\(service.serviceType.rawValue).local"
 
         var msg = DNSMessage(isResponse: true, isAuthoritative: true)
